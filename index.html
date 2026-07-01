@@ -1,0 +1,338 @@
+
+     <!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMI 측정기</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+        }
+
+        body {
+            /* 활기차고 건강한 햇살을 머금은 부드러운 노란색 배경 */
+            background-color: #FFFBE6; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .main-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 800px;
+            border-radius: 32px;
+            box-shadow: 0 20px 50px rgba(40, 100, 60, 0.12);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 4px solid #FFF1A8;
+        }
+
+        /* 상단 타이틀 영역 */
+        .header-title {
+            font-size: 28px;
+            font-weight: 800;
+            color: #111111;
+            text-align: center;
+            padding: 25px 0 10px 0;
+            letter-spacing: -0.5px;
+        }
+
+        /* 건강하고 싱그러운 자연과 운동 분위기를 연출하는 레이아웃 */
+        .content-body {
+            display: flex;
+            flex-direction: row;
+            background: linear-gradient(135deg, #E8F5E9 0%, #FFFDF0 50%, #E8F5E9 100%);
+            padding: 30px;
+            gap: 30px;
+        }
+
+        /* 왼쪽: 날씬하고 건강한 무드의 비주얼 영역 (그린/라이트옐로우 그라데이션 효과) */
+        .visual-panel {
+            flex: 1;
+            background: linear-gradient(to bottom, rgba(52, 211, 153, 0.2), rgba(16, 185, 129, 0.4)), 
+                        url('https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?auto=format&fit=crop&w=500&q=80');
+            background-size: cover;
+            background-position: center;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 25px;
+            color: #ffffff;
+            min-height: 320px;
+            box-shadow: inset 0 -120px 80px rgba(11, 66, 33, 0.6);
+        }
+
+        .visual-panel h3 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .visual-panel p {
+            font-size: 13px;
+            opacity: 0.95;
+            line-height: 1.4;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+
+        /* 오른쪽: 계산기 폼 입력 영역 */
+        .calc-panel {
+            flex: 1.2;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .input-group {
+            margin-bottom: 18px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 700;
+            color: #2D4A3E;
+            margin-bottom: 8px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 16px;
+            font-weight: 600;
+            border: 2px solid #D1E7DD;
+            border-radius: 14px;
+            outline: none;
+            transition: all 0.2s ease;
+            background-color: #ffffff;
+        }
+
+        .input-wrapper input:focus {
+            border-color: #34D399;
+            background-color: #F6FFF8;
+            box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.15);
+        }
+
+        .input-wrapper .unit {
+            position: absolute;
+            right: 16px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #718E81;
+        }
+
+        .btn-calculate {
+            width: 100%;
+            background-color: #10B981; /* 건강한 활력을 주는 그린 컬러 버튼 */
+            color: #ffffff;
+            border: none;
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 700;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 8px;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+        }
+
+        .btn-calculate:hover {
+            background-color: #059669;
+            transform: translateY(-1px);
+        }
+
+        /* 결과 화면 디자인 */
+        .result-box {
+            display: none;
+            background-color: #ffffff;
+            border: 2px solid #E6F4EA;
+            border-radius: 18px;
+            padding: 20px;
+            margin-top: 20px;
+            animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .result-bmi {
+            font-size: 38px;
+            font-weight: 800;
+            color: #111111;
+        }
+
+        .result-status {
+            padding: 6px 14px;
+            font-size: 14px;
+            font-weight: 700;
+            border-radius: 30px;
+        }
+
+        /* 건강 상태별 테마 색상 */
+        .status-underweight { background-color: #E0F2FE; color: #0369A1; }
+        .status-normal { background-color: #D1E7DD; color: #0F5132; }
+        .status-overweight { background-color: #FEF3C7; color: #B45309; }
+        .status-obese { background-color: #FEE2E2; color: #B91C1C; }
+
+        .doctor-box {
+            border-top: 1px dashed #D1E7DD;
+            padding-top: 14px;
+            text-align: left;
+        }
+
+        .doctor-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #0F5132;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* 하단 서명 */
+        .footer-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: #444444;
+            text-align: center;
+            padding: 20px 0;
+            background-color: #FFFDF0;
+            border-top: 1px solid #FFF1A8;
+            letter-spacing: 2px;
+        }
+
+        /* 모바일 반응형 처리 */
+        @media (max-width: 768px) {
+            .content-body {
+                flex-direction: column;
+                padding: 20px;
+            }
+            .visual-panel {
+                min-height: 180px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-card">
+        <!-- 상단 타이틀 -->
+        <div class="header-title">BMI측정기</div>
+        
+        <!-- 메인 콘텐츠 영역 -->
+        <div class="content-body">
+            <!-- 왼쪽: 건강미를 강조하는 그래픽 패널 -->
+            <div class="visual-panel">
+                <h3>Healthy & Fit Life</h3>
+                <p>매일 가벼워지는 몸과 규칙적인 운동으로 나의 소중한 신체 밸런스를 건강하게 채워가세요.</p>
+            </div>
+
+            <!-- 오른쪽: 입력 및 결과 기능 패널 -->
+            <div class="calc-panel">
+                <div class="input-group">
+                    <label for="height">신장 (키)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="height" placeholder="예: 170" min="100" max="250">
+                        <span class="unit">cm</span>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="weight">체중 (몸무게)</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="weight" placeholder="예: 65" min="20" max="200">
+                        <span class="unit">kg</span>
+                    </div>
+                </div>
+
+                <button class="btn-calculate" onclick="calculateBMI()">결과 확인하기</button>
+
+                <!-- BMI 결과 및 의사 소견 출력 박스 -->
+                <div class="result-box" id="resultBox">
+                    <div class="result-header">
+                        <div class="result-bmi" id="bmiValue">22.5</div>
+                        <div class="result-status" id="bmiStatus">정상체중</div>
+                    </div>
+                    
+                    <div class="doctor-box">
+                        <div class="doctor-title">🩺 전문의 건강 조언</div>
+                        <div class="doctor-advice" id="doctorAdvice" style="font-size: 14px; color: #444444; line-height: 1.5;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 맨 하단 성함 표기 -->
+        <div class="footer-name">최연서</div>
+    </div>
+
+    <script>
+        function calculateBMI() {
+            const heightInput = document.getElementById('height').value;
+            const weightInput = document.getElementById('weight').value;
+            const resultBox = document.getElementById('resultBox');
+            const bmiValue = document.getElementById('bmiValue');
+            const bmiStatus = document.getElementById('bmiStatus');
+            const doctorAdvice = document.getElementById('doctorAdvice');
+
+            if (!heightInput || !weightInput || heightInput <= 0 || weightInput <= 0) {
+                alert('올바른 키와 몸무게를 입력해 주세요.');
+                return;
+            }
+
+            const heightMeter = heightInput / 100;
+            const bmi = (weightInput / (heightMeter * heightMeter)).toFixed(1);
+            
+            bmiValue.innerText = bmi;
+            resultBox.style.display = 'block';
+
+            bmiStatus.className = 'result-status';
+
+            // 체질량지수(BMI) 분류에 따른 결과 및 피드백 메시지 제공
+            if (bmi < 18.5) {
+                bmiStatus.innerText = '저체중';
+                bmiStatus.classList.add('status-underweight');
+                doctorAdvice.innerText = '현재 체중이 정상 범위보다 낮아 영양 불균형이나 면역 체계 저하가 발생하기 쉽습니다. 무리한 유산소 운동보다는 규칙적인 삼시 세끼와 단백질 위주의 식단 구성을 추천해 드립니다. 가벼운 근력 운동을 통해 건강하고 탄탄한 신체를 만드시는 것이 좋겠습니다.';
+            } else if (bmi >= 18.5 && bmi < 23) {
+                bmiStatus.innerText = '정상체중';
+                bmiStatus.classList.add('status-normal');
+                doctorAdvice.innerText = '아주 건강하고 이상적인 체중과 체성분 밸런스를 유지하고 계십니다! 적절한 영양 상태와 규칙적인 일상이 결합하여 좋은 지수를 보여주고 있으니, 현재처럼 신선한 식단 관리와 꾸준한 야외 신체 활동을 이어가시길 적극 응원합니다.';
+            } else if (bmi >= 23 && bmi < 25) {
+                bmiStatus.innerText = '과체중';
+                bmiStatus.classList.add('status-overweight');
+                doctorAdvice.innerText = '정상 기준치를 조금 초과하여 관리가 필요한 상태입니다. 만성 대사 질환으로 이어지지 않도록 당류나 포화지방 섭취를 조절하시는 것이 좋습니다. 주 3~4회, 하루 30분 이상의 활기찬 걷기나 가벼운 조깅을 통해 신체 활력을 더욱 가꾸어 보세요.';
+            } else {
+                bmiStatus.innerText = '비만';
+                bmiStatus.classList.add('status-obese');
+                doctorAdvice.innerText = '현재 비만 단계에 해당하여 혈압, 당뇨, 이상지질혈증 등 성인병의 발생 위험률이 높아질 수 있습니다. 무리한 감량보다는 저염식·저칼로리 건강 식단으로 점진적인 변화를 주시고, 무릎이나 관절에 무리가 가지 않는 고정 자전거, 수영 등의 유산소 운동부터 차근차근 실천해 보시길 권장합니다.';
+            }
+        }
+    </script>
+</body>
+</html>
